@@ -15,22 +15,19 @@ import { api } from "./api";
 import * as auth from "./auth";
 
 describe("API transport — HTTP cache bypass", () => {
-  // Declared without an explicit annotation: a generic
-  // `ReturnType<typeof vi.spyOn>` widens the mock's signature and fails to
-  // type-check against the specific overloads of `fetch`.
-  let fetchSpy: MockInstance;
-  let getAccessTokenSpy: MockInstance;
+  let fetchSpy: MockInstance<typeof fetch>;
+  let getAccessTokenSpy: MockInstance<typeof auth.getAccessToken>;
 
   beforeEach(() => {
     // Stub fetch to return a successful JSON response
-    fetchSpy = vi.spyOn(globalThis, "fetch" as never).mockResolvedValue({
+    fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => ({ data: "test" }),
     } as Response);
 
     // Stub getAccessToken to return empty string (dev mode — no token)
-    getAccessTokenSpy = vi.spyOn(auth, "getAccessToken" as never).mockResolvedValue("" as never);
+    getAccessTokenSpy = vi.spyOn(auth, "getAccessToken").mockResolvedValue("");
   });
 
   afterEach(() => {
